@@ -6,6 +6,9 @@
  *  - The right index finger tip (landmark 8) drives `pointer_move` events.
  *  - Pinching index tip + thumb tip (landmarks 8 & 4, normalised distance
  *    below PINCH_THRESHOLD) fires `pointer_down`; releasing fires `pointer_up`.
+ *  - **Open-palm gesture** (all 4 fingers extended, not pinching): hold for
+ *    DARK_MODE_HOLD_MS to toggle tldraw dark mode. A progress arc fills on the
+ *    camera preview and a toast confirms the change.
  *
  * The webcam feed is shown in a small mirrored overlay so the user can see
  * themselves. Landmark x coordinates are flipped (1 - x) to match the mirror.
@@ -34,9 +37,30 @@ import type { TLOverlay } from 'tldraw'
 const INDEX_TIP = 8
 const THUMB_TIP = 4
 
+// Finger landmark indices for open-palm detection.
+// Each entry is [TIP, PIP] – tip must be above PIP (lower y) for the finger
+// to be considered extended.  MediaPipe y increases downward.
+const FINGER_TIP_PIP: [number, number][] = [
+  [8, 6],   // index
+  [12, 10], // middle
+  [16, 14], // ring
+  [20, 18], // pinky
+]
+// Thumb IP joint used for thumb-extended heuristic
+const THUMB_IP = 3
+
 // Distance threshold (in normalised [0,1] units) to consider a pinch active.
 // ~0.07 ≈ 7% of frame width, roughly the gap when fingers visually touch.
 const PINCH_THRESHOLD = 0.07
+
+// Open-palm gesture: how long (ms) to hold before toggling dark mode
+const DARK_MODE_HOLD_MS = 700
+
+// Cooldown after toggling (ms) before it can trigger again
+const DARK_MODE_COOLDOWN_MS = 1500
+
+// Toast auto-dismiss duration (ms)
+const TOAST_DURATION_MS = 1800
 
 // Persistent store so canvas state survives tab navigation
 const store = createTLStore({
@@ -181,6 +205,39 @@ function _drawPointer(
 }
 
 // ---------------------------------------------------------------------------
+// Open-palm gesture detection
+// ---------------------------------------------------------------------------
+
+/**
+ * Returns true when all 4 fingers are extended (fingertip above its PIP joint
+ * in y) and the hand is not pinching.  This is the "open palm / wave" gesture
+ * the user holds to toggle dark mode.
+ *
+ * MediaPipe y increases downward, so "tip above PIP" means tip.y < pip.y.
+ */
+function isOpenPalm(
+  landmarks: { x: number; y: number; z: number }[],
+  pinching: boolean
+): boolean {
+  if (pinching) return false
+
+  // All 4 fingers must be clearly extended
+  for (const [tip, pip] of FINGER_TIP_PIP) {
+    if (landmarks[tip].y >= landmarks[pip].y) return false
+  }
+
+  // Thumb extended: tip (4) further from index MCP (5) than IP joint (3) is
+  const thumbTip = landmarks[THUMB_TIP]
+  const thumbIP = landmarks[THUMB_IP]
+  const indexMCP = landmarks[5]
+  const thumbExtended =
+    Math.abs(thumbTip.x - indexMCP.x) > Math.abs(thumbIP.x - indexMCP.x) * 0.6
+  if (!thumbExtended) return false
+
+  return true
+}
+
+// ---------------------------------------------------------------------------
 // HandTrackingController – inner component that runs inside the Tldraw tree
 // so it can call useEditor().
 // ---------------------------------------------------------------------------
@@ -197,6 +254,13 @@ function HandTrackingController({ containerRef }: HandTrackingControllerProps) {
   const isPinchedRef = useRef(false)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [errorMsg, setErrorMsg] = useState('')
+
+  // Dark-mode gesture state
+  const palmGestureStartRef = useRef<number | null>(null) // timestamp when palm gesture started
+  const lastToggleTimeRef = useRef<number>(0)             // timestamp of last toggle (for cooldown)
+  const [palmProgress, setPalmProgress] = useState(0)    // 0..1 arc fill on camera preview
+  const [toast, setToast] = useState<string | null>(null) // brief confirmation message
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     // Tell tldraw to use wider coarse-pointer hit areas, which suits the
@@ -256,7 +320,7 @@ function HandTrackingController({ containerRef }: HandTrackingControllerProps) {
           lastTs = now
 
           const result: HandLandmarkerResult = landmarkerRef.current!.detectForVideo(video, now)
-          processResult(result)
+          processResult(result, now)
           rafRef.current = requestAnimationFrame(detect)
         }
         rafRef.current = requestAnimationFrame(detect)
@@ -287,16 +351,29 @@ function HandTrackingController({ containerRef }: HandTrackingControllerProps) {
       handPointerAtom.set({ visible: false, x: 0, y: 0, pinching: false })
       // Restore default pointer environment
       tlenvReactive.set({ ...tlenvReactive.get(), isCoarsePointer: false })
+      // Clear any pending toast timer
+      if (toastTimerRef.current !== null) clearTimeout(toastTimerRef.current)
     }
     // editor is stable for the component lifetime; safe to omit from deps.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  /** Show a brief toast message and auto-dismiss it after TOAST_DURATION_MS. */
+  function showToast(msg: string) {
+    setToast(msg)
+    if (toastTimerRef.current !== null) clearTimeout(toastTimerRef.current)
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null)
+      toastTimerRef.current = null
+    }, TOAST_DURATION_MS)
+  }
+
   /**
    * Translate a HandLandmarkerResult into tldraw pointer events and update
    * the handPointerAtom so the PointerOverlayUtil can render the cursor.
+   * Also detects the open-palm gesture to toggle dark mode.
    */
-  function processResult(result: HandLandmarkerResult) {
+  function processResult(result: HandLandmarkerResult, now: number) {
     const container = containerRef.current
     if (!container) return
 
@@ -331,6 +408,9 @@ function HandTrackingController({ containerRef }: HandTrackingControllerProps) {
           shiftKey: false, altKey: false, ctrlKey: false, metaKey: false, accelKey: false,
         })
       }
+      // Reset palm gesture state when the hand leaves frame
+      palmGestureStartRef.current = null
+      setPalmProgress(0)
       return
     }
 
@@ -358,6 +438,46 @@ function HandTrackingController({ containerRef }: HandTrackingControllerProps) {
       y: pagePoint.y,
       pinching,
     })
+
+    // -----------------------------------------------------------------------
+    // Open-palm → dark mode toggle
+    // -----------------------------------------------------------------------
+    const palmOpen = isOpenPalm(landmarks, pinching)
+    const cooldownExpired = now - lastToggleTimeRef.current > DARK_MODE_COOLDOWN_MS
+
+    if (palmOpen && cooldownExpired) {
+      if (palmGestureStartRef.current === null) {
+        // Gesture just started; begin timing
+        palmGestureStartRef.current = now
+        setPalmProgress(0)
+      } else {
+        const elapsed = now - palmGestureStartRef.current
+        const progress = Math.min(elapsed / DARK_MODE_HOLD_MS, 1)
+        setPalmProgress(progress)
+
+        if (elapsed >= DARK_MODE_HOLD_MS) {
+          // Trigger! Toggle dark mode.
+          const isDark = editor.user.getIsDarkMode()
+          editor.user.updateUserPreferences({
+            colorScheme: isDark ? 'light' : 'dark',
+          })
+          lastToggleTimeRef.current = now
+          palmGestureStartRef.current = null
+          setPalmProgress(0)
+          showToast(isDark ? '☀️ Light mode' : '🌙 Dark mode')
+        }
+      }
+    } else {
+      // Gesture not active — reset
+      if (palmGestureStartRef.current !== null) {
+        palmGestureStartRef.current = null
+        setPalmProgress(0)
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // Pointer events (drawing / interaction)
+    // -----------------------------------------------------------------------
 
     // Always send a move event so the cursor tracks the finger tip.
     editor.dispatch({
@@ -401,6 +521,31 @@ function HandTrackingController({ containerRef }: HandTrackingControllerProps) {
 
   return (
     <>
+      {/* Toast notification confirming dark mode toggle */}
+      {toast !== null && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 24,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            background: 'rgba(0,0,0,0.8)',
+            color: '#fff',
+            fontSize: 15,
+            fontWeight: 600,
+            borderRadius: 10,
+            padding: '10px 22px',
+            zIndex: 600,
+            pointerEvents: 'none',
+            whiteSpace: 'nowrap',
+            boxShadow: '0 4px 18px rgba(0,0,0,0.4)',
+            letterSpacing: '0.02em',
+          }}
+        >
+          {toast}
+        </div>
+      )}
+
       {/* Camera preview – small mirrored window in the bottom-right corner */}
       <div
         style={{
@@ -447,6 +592,52 @@ function HandTrackingController({ containerRef }: HandTrackingControllerProps) {
           playsInline
           muted
         />
+
+        {/* Open-palm hold progress arc – overlaid on the camera preview */}
+        {palmProgress > 0 && (
+          <svg
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              pointerEvents: 'none',
+            }}
+            viewBox="0 0 200 150"
+          >
+            {/* Faint background ring */}
+            <circle
+              cx={100}
+              cy={75}
+              r={36}
+              fill="none"
+              stroke="rgba(255,255,255,0.2)"
+              strokeWidth={5}
+            />
+            {/* Yellow progress arc (clockwise from top) */}
+            <circle
+              cx={100}
+              cy={75}
+              r={36}
+              fill="none"
+              stroke="#f5c842"
+              strokeWidth={5}
+              strokeLinecap="round"
+              strokeDasharray={`${palmProgress * 226.2} 226.2`}
+              transform="rotate(-90 100 75)"
+            />
+            {/* Palm emoji hint at centre */}
+            <text
+              x={100}
+              y={82}
+              textAnchor="middle"
+              fontSize={22}
+              fill="rgba(255,255,255,0.85)"
+            >
+              ✋
+            </text>
+          </svg>
+        )}
       </div>
 
       {/* Status badge above the preview */}
@@ -466,7 +657,7 @@ function HandTrackingController({ containerRef }: HandTrackingControllerProps) {
         }}
       >
         {status === 'loading' && '⏳ Initialising…'}
-        {status === 'ready' && '✋ Hand tracking active · Pinch to draw'}
+        {status === 'ready' && '✋ Hand tracking active · Pinch to draw · Open palm to toggle dark mode'}
         {status === 'error' && '⚠ Hand tracking unavailable'}
       </div>
     </>
