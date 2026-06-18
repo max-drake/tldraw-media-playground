@@ -20,8 +20,10 @@
  *     zoomDelta = currentSpan / refSpan
  *     newZoom   = clamp(refCamera.z * zoomDelta, MIN_ZOOM, MAX_ZOOM)
  *     panDelta  = currentMid − refMid   (screen pixels)
- *     newX      = refCamera.x − panDelta.x / newZoom
- *     newY      = refCamera.y − panDelta.y / newZoom
+ *     newX      = refCamera.x − panDelta.x / refCamera.z
+ *     newY      = refCamera.y − panDelta.y / refCamera.z
+ *   (Dividing by refCamera.z, not newZoom, gives 1:1 trackpad-style panning:
+ *   the canvas shifts exactly as many screen pixels as the fingers moved.)
  *
  * Overlay:
  *   Two small circles at each index-finger tip, a dashed connecting line and a
@@ -626,9 +628,11 @@ function TwoHandZoomController({ containerRef }: TwoHandZoomControllerProps) {
     const panDyScreen = curMid.y - s.refMid.y
 
     // tldraw camera x/y = top-left corner of viewport in page space.
-    // Moving the viewport right by dx screen pixels means the camera moves left by dx/zoom.
-    const newX = s.refCamera.x - panDxScreen / newZoom
-    const newY = s.refCamera.y - panDyScreen / newZoom
+    // We divide by refCamera.z (the zoom at latch time, not newZoom) so that a
+    // finger movement of N screen pixels always shifts the canvas by exactly N
+    // screen pixels — trackpad-style 1:1 panning independent of zoom changes.
+    const newX = s.refCamera.x - panDxScreen / s.refCamera.z
+    const newY = s.refCamera.y - panDyScreen / s.refCamera.z
 
     editor.setCamera({ x: newX, y: newY, z: newZoom }, { immediate: true })
 
