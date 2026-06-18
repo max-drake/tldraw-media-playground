@@ -61,12 +61,26 @@ export default function HomePage() {
         >
           🤲 Two Hand Zoom
         </button>
+        <button
+          onClick={() => navigate('/shader')}
+          style={{
+            padding: '10px 24px',
+            borderRadius: 8,
+            border: '2px solid #c87eff',
+            cursor: 'pointer',
+            background: '#16213e',
+            color: '#fff',
+            fontSize: 16,
+          }}
+        >
+          ✨ Shader
+        </button>
       </div>
       <p style={{ fontSize: 13, opacity: 0.6, maxWidth: 600, textAlign: 'center' }}>
         Hand Tracking uses your webcam and MediaPipe to turn your right index finger into a
         pointer. Eye Tracking uses Peekr (MIT, ONNX) to map your gaze to the canvas. Two-Hand
         Zoom lets you spread or squeeze both index fingers to zoom and pan the canvas like a
-        physical map.
+        physical map. Shader runs a live WebGL2 fluid animation as the canvas background.
       </p>
     </div>
   )

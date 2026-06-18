@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/peekr.d.ts","./src/vite-env.d.ts","./src/components/NavBar.tsx","./src/pages/EyeTrackingPage.tsx","./src/pages/HandTrackingPage.tsx","./src/pages/HomePage.tsx","./src/pages/TwoHandZoomPage.tsx"],"version":"6.0.3"}

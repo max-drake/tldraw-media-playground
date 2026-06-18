@@ -3,15 +3,17 @@ import HomePage from './pages/HomePage'
 import HandTrackingPage from './pages/HandTrackingPage'
 import EyeTrackingPage from './pages/EyeTrackingPage'
 import TwoHandZoomPage from './pages/TwoHandZoomPage'
+import ShaderPage from './pages/ShaderPage'
 import NavBar from './components/NavBar'
 
-type Route = '/' | '/hand-tracking' | '/eye-tracking' | '/two-hand-zoom'
+type Route = '/' | '/hand-tracking' | '/eye-tracking' | '/two-hand-zoom' | '/shader'
 
 function getRoute(): Route {
   const path = window.location.pathname
   if (path === '/hand-tracking') return '/hand-tracking'
   if (path === '/eye-tracking') return '/eye-tracking'
   if (path === '/two-hand-zoom') return '/two-hand-zoom'
+  if (path === '/shader') return '/shader'
   return '/'
 }
 
@@ -37,6 +39,7 @@ export default function App() {
         {route === '/hand-tracking' && <HandTrackingPage />}
         {route === '/eye-tracking' && <EyeTrackingPage />}
         {route === '/two-hand-zoom' && <TwoHandZoomPage />}
+        {route === '/shader' && <ShaderPage />}
       </div>
     </div>
   )

@@ -1,6 +1,6 @@
 import { navigate } from '../App'
 
-type Route = '/' | '/hand-tracking' | '/eye-tracking' | '/two-hand-zoom'
+type Route = '/' | '/hand-tracking' | '/eye-tracking' | '/two-hand-zoom' | '/shader'
 
 interface NavBarProps {
   current: Route
@@ -11,6 +11,7 @@ const LINKS: { label: string; to: Route }[] = [
   { label: '✋ Hand Tracking', to: '/hand-tracking' },
   { label: '👁️ Eye Tracking', to: '/eye-tracking' },
   { label: '🤲 Two Hand Zoom', to: '/two-hand-zoom' },
+  { label: '✨ Shader', to: '/shader' },
 ]
 
 export default function NavBar({ current }: NavBarProps) {
