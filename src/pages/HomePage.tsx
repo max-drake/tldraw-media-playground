@@ -47,11 +47,26 @@ export default function HomePage() {
         >
           👁️ Eye Tracking
         </button>
+        <button
+          onClick={() => navigate('/two-hand-zoom')}
+          style={{
+            padding: '10px 24px',
+            borderRadius: 8,
+            border: '2px solid #7fff7f',
+            cursor: 'pointer',
+            background: '#16213e',
+            color: '#fff',
+            fontSize: 16,
+          }}
+        >
+          🤲 Two Hand Zoom
+        </button>
       </div>
       <p style={{ fontSize: 13, opacity: 0.6, maxWidth: 500, textAlign: 'center' }}>
         Hand Tracking uses your webcam and MediaPipe to turn your right index finger into a
         pointer. Eye Tracking uses Peekr (MIT, ONNX) to map your gaze to the canvas — dwell
-        your eyes on a spot to click.
+        your eyes on a spot to click. Two Hand Zoom uses both index fingers to pinch-zoom and
+        pan the canvas.
       </p>
     </div>
   )
