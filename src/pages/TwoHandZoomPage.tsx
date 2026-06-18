@@ -7,8 +7,9 @@
  *  ├──────────────────────────────────────────────────────────────────────┤
  *  │ Right hand only   │ Single-hand pointer (index tip → move, pinch    │
  *  │                   │ → click/draw) – same as HandTrackingPage.        │
- *  │ Both hands        │ Two-hand zoom/pan: spread → zoom in, squeeze    │
- *  │                   │ → zoom out, translate together → pan canvas.     │
+ *  │ Both hands        │ Two-hand zoom/pan (only when both are pinching)  │
+ *  │ pinching          │ spread → zoom in, squeeze → zoom out, translate  │
+ *  │                   │ together → pan canvas.                           │
  *  │ Left hand only    │ Idle.                                            │
  *  │ No hands          │ Idle.                                            │
  *  └──────────────────────────────────────────────────────────────────────┘
@@ -438,7 +439,17 @@ function TwoHandZoomController({ containerRef }: TwoHandZoomControllerProps) {
 
     const bothHands = leftIdx !== -1 && rightIdx !== -1
 
-    if (bothHands) {
+    // Check whether a hand is pinching (index tip ↔ thumb tip distance)
+    function isPinching(handIdx: number): boolean {
+      const lm = result.landmarks[handIdx]
+      const dx = lm[INDEX_TIP].x - lm[THUMB_TIP].x
+      const dy = lm[INDEX_TIP].y - lm[THUMB_TIP].y
+      return Math.sqrt(dx * dx + dy * dy) < PINCH_THRESHOLD
+    }
+
+    const bothPinching = bothHands && isPinching(leftIdx) && isPinching(rightIdx)
+
+    if (bothPinching) {
       // Suppress single-hand pointer events
       if (isPinchedRef.current) {
         isPinchedRef.current = false
@@ -721,7 +732,7 @@ function TwoHandZoomController({ containerRef }: TwoHandZoomControllerProps) {
           whiteSpace: 'nowrap',
         }}
       >
-        Right hand only: draw  |  Both hands: zoom and pan
+        Right hand only: draw  |  Both hands pinching: zoom and pan
       </div>
     </>
   )
