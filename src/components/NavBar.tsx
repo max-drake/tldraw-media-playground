@@ -8,9 +8,9 @@ interface NavBarProps {
 
 const LINKS: { label: string; to: Route }[] = [
   { label: 'Home', to: '/' },
-  { label: 'Hand Tracking', to: '/hand-tracking' },
-  { label: 'Eye Tracking', to: '/eye-tracking' },
-  { label: 'Two-Hand Zoom', to: '/two-hand-zoom' },
+  { label: '✋ Hand Tracking', to: '/hand-tracking' },
+  { label: '👁️ Eye Tracking', to: '/eye-tracking' },
+  { label: '🤲 Two Hand Zoom', to: '/two-hand-zoom' },
 ]
 
 export default function NavBar({ current }: NavBarProps) {

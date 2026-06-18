@@ -31,7 +31,7 @@ export default function HomePage() {
             fontSize: 16,
           }}
         >
-          Hand Tracking
+          ✋ Hand Tracking
         </button>
         <button
           onClick={() => navigate('/eye-tracking')}
@@ -45,21 +45,21 @@ export default function HomePage() {
             fontSize: 16,
           }}
         >
-          Eye Tracking
+          👁️ Eye Tracking
         </button>
         <button
           onClick={() => navigate('/two-hand-zoom')}
           style={{
             padding: '10px 24px',
             borderRadius: 8,
-            border: '2px solid #7fffb2',
+            border: '2px solid #7fff7f',
             cursor: 'pointer',
             background: '#16213e',
             color: '#fff',
             fontSize: 16,
           }}
         >
-          Two-Hand Zoom
+          🤲 Two Hand Zoom
         </button>
       </div>
       <p style={{ fontSize: 13, opacity: 0.6, maxWidth: 600, textAlign: 'center' }}>
