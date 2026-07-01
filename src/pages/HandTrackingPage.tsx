@@ -646,6 +646,7 @@ function HandTrackingController({ containerRef }: HandTrackingControllerProps) {
           position: 'absolute',
           bottom: 176,
           right: 16,
+          maxWidth: 'calc(100vw - 32px)',
           background: 'rgba(0,0,0,0.65)',
           color: status === 'ready' ? '#7fff7f' : status === 'error' ? '#f55' : '#aaa',
           fontSize: 11,
@@ -653,7 +654,7 @@ function HandTrackingController({ containerRef }: HandTrackingControllerProps) {
           padding: '4px 10px',
           zIndex: 500,
           pointerEvents: 'none',
-          whiteSpace: 'nowrap',
+          wordBreak: 'break-word',
         }}
       >
         {status === 'loading' && '⏳ Initialising…'}
@@ -675,7 +676,7 @@ export default function HandTrackingPage() {
   const containerRef = useRef<HTMLDivElement | null>(null)
 
   return (
-    <div ref={containerRef} style={{ width: '100%', height: '100%', position: 'relative' }}>
+    <div ref={containerRef} style={{ width: '100%', height: '100%', position: 'relative', touchAction: 'none' }}>
       <Tldraw store={store} overlayUtils={overlayUtils}>
         <HandTrackingController containerRef={containerRef} />
       </Tldraw>

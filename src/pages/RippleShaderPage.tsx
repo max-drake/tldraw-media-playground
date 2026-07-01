@@ -402,7 +402,7 @@ export default function RippleShaderPage() {
       {/* tldraw wrapper — CSS filter applied here distorts everything inside */}
       <div
         ref={wrapperRef}
-        style={{ position: 'absolute', inset: 0 }}
+        style={{ position: 'absolute', inset: 0, touchAction: 'none' }}
       >
         <Tldraw
           store={store}
@@ -429,7 +429,7 @@ export default function RippleShaderPage() {
           letterSpacing: '0.02em',
         }}
       >
-        🌊 Click anywhere on the canvas to create a ripple
+        🌊 Tap or click anywhere on the canvas to create a ripple
       </div>
     </div>
   )

@@ -5,3 +5,21 @@
 .tl-container {
   font-family: var(--tl-font-sans);
 }
+
+/* ── Mobile / touch support ────────────────────────────────────────────────
+   Prevent the browser's built-in touch actions (scroll, pinch-zoom, double-
+   tap zoom) from interfering with tldraw's own gesture handling. tldraw
+   sets touch-action on its inner canvas layers, but these rules make the
+   outer wrappers consistent so no stray scroll or zoom event leaks through.  */
+
+/* Root app shell: block browser-level gestures everywhere */
+html, body, #root {
+  touch-action: none;
+}
+
+/* tldraw's own container already sets touch-action:none on the canvas, but
+   belt-and-suspenders here so any wrapper div we add also opts out. */
+.tl-container,
+.tl-canvas {
+  touch-action: none;
+}

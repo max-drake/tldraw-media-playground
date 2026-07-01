@@ -700,6 +700,7 @@ function TwoHandZoomController({ containerRef }: TwoHandZoomControllerProps) {
           position: 'absolute',
           bottom: 176,
           right: 16,
+          maxWidth: 'calc(100vw - 32px)',
           background: 'rgba(0,0,0,0.65)',
           color: status === 'ready' ? '#7fff7f' : status === 'error' ? '#f55' : '#aaa',
           fontSize: 11,
@@ -707,7 +708,7 @@ function TwoHandZoomController({ containerRef }: TwoHandZoomControllerProps) {
           padding: '4px 10px',
           zIndex: 500,
           pointerEvents: 'none',
-          whiteSpace: 'nowrap',
+          wordBreak: 'break-word',
         }}
       >
         {status === 'loading' && 'Initialising...'}
@@ -729,7 +730,8 @@ function TwoHandZoomController({ containerRef }: TwoHandZoomControllerProps) {
           padding: '4px 14px',
           zIndex: 500,
           pointerEvents: 'none',
-          whiteSpace: 'nowrap',
+          maxWidth: 'calc(100vw - 32px)',
+          textAlign: 'center',
         }}
       >
         Right hand only: draw  |  Both hands pinching: zoom and pan
@@ -752,7 +754,7 @@ export default function TwoHandZoomPage() {
   const containerRef = useRef<HTMLDivElement | null>(null)
 
   return (
-    <div ref={containerRef} style={{ width: '100%', height: '100%', position: 'relative' }}>
+    <div ref={containerRef} style={{ width: '100%', height: '100%', position: 'relative', touchAction: 'none' }}>
       <Tldraw store={store} overlayUtils={overlayUtils}>
         <TwoHandZoomController containerRef={containerRef} />
       </Tldraw>

@@ -415,7 +415,7 @@ function CalibrationOverlay({
                 marginTop: 4,
               }}
             >
-              click to lock
+              tap to lock
             </span>
           )}
         </div>
@@ -428,6 +428,7 @@ function CalibrationOverlay({
           position: 'absolute',
           bottom: 24,
           right: 24,
+          minHeight: 44,
           padding: '8px 18px',
           borderRadius: 6,
           border: '1px solid #555',
@@ -435,6 +436,8 @@ function CalibrationOverlay({
           color: '#aaa',
           cursor: 'pointer',
           fontSize: 13,
+          touchAction: 'manipulation',
+          WebkitTapHighlightColor: 'transparent',
         }}
       >
         Cancel
@@ -650,7 +653,8 @@ function EyeTrackingController({ containerRef }: EyeTrackingControllerProps) {
             borderRadius: 6,
             padding: '4px 10px',
             pointerEvents: 'none',
-            whiteSpace: 'nowrap',
+            maxWidth: 'calc(100vw - 32px)',
+            wordBreak: 'break-word',
           }}
         >
           {status === 'idle' && '👁️ Eye Tracking — not started'}
@@ -665,6 +669,7 @@ function EyeTrackingController({ containerRef }: EyeTrackingControllerProps) {
           <button
             onClick={handleStartCalib}
             style={{
+              minHeight: 44,
               padding: '6px 14px',
               borderRadius: 6,
               border: 'none',
@@ -673,6 +678,8 @@ function EyeTrackingController({ containerRef }: EyeTrackingControllerProps) {
               fontWeight: 600,
               fontSize: 13,
               cursor: 'pointer',
+              touchAction: 'manipulation',
+              WebkitTapHighlightColor: 'transparent',
             }}
           >
             Start Eye Tracking
@@ -712,7 +719,8 @@ function EyeTrackingController({ containerRef }: EyeTrackingControllerProps) {
             padding: '6px 16px',
             zIndex: 500,
             pointerEvents: 'none',
-            whiteSpace: 'nowrap',
+            maxWidth: 'calc(100vw - 32px)',
+            textAlign: 'center',
           }}
         >
           Look at a spot and hold your gaze to click · Use toolbar on the left to pick a tool
@@ -730,7 +738,7 @@ export default function EyeTrackingPage() {
   const containerRef = useRef<HTMLDivElement | null>(null)
 
   return (
-    <div ref={containerRef} style={{ width: '100%', height: '100%', position: 'relative' }}>
+    <div ref={containerRef} style={{ width: '100%', height: '100%', position: 'relative', touchAction: 'none' }}>
       <Tldraw store={store} overlayUtils={overlayUtils}>
         <EyeTrackingController containerRef={containerRef} />
       </Tldraw>

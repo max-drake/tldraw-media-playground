@@ -19,11 +19,14 @@ export default function NavBar({ current }: NavBarProps) {
     <nav
       style={{
         display: 'flex',
-        gap: 8,
-        padding: '8px 16px',
+        flexWrap: 'wrap',
+        gap: 6,
+        padding: '6px 10px',
         background: '#1a1a2e',
         alignItems: 'center',
         flexShrink: 0,
+        // Prevent double-tap zoom on nav buttons on iOS / Android
+        touchAction: 'manipulation',
       }}
     >
       {LINKS.map(({ label, to }) => (
@@ -31,7 +34,9 @@ export default function NavBar({ current }: NavBarProps) {
           key={to}
           onClick={() => navigate(to)}
           style={{
-            padding: '4px 12px',
+            // Minimum 44px tap target height (Apple HIG / WCAG 2.5.5)
+            minHeight: 44,
+            padding: '0 12px',
             borderRadius: 6,
             border: 'none',
             cursor: 'pointer',
@@ -39,6 +44,11 @@ export default function NavBar({ current }: NavBarProps) {
             background: current === to ? '#e94560' : '#16213e',
             color: '#fff',
             fontSize: 14,
+            // Prevent text-selection on fast taps
+            userSelect: 'none',
+            WebkitUserSelect: 'none',
+            // Suppress the tap highlight rectangle on Android Chrome
+            WebkitTapHighlightColor: 'transparent',
           }}
         >
           {label}
