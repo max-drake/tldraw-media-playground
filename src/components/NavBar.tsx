@@ -1,6 +1,6 @@
 import { navigate } from '../App'
 
-type Route = '/' | '/hand-tracking' | '/eye-tracking' | '/two-hand-zoom' | '/ripple-shader'
+type Route = '/' | '/hand-tracking' | '/eye-tracking' | '/two-hand-zoom' | '/ripple-shader' | '/gesture-vocab'
 
 interface NavBarProps {
   current: Route
@@ -12,6 +12,7 @@ const LINKS: { label: string; to: Route }[] = [
   { label: '👁️ Eye Tracking', to: '/eye-tracking' },
   { label: '🤲 Two Hand Zoom', to: '/two-hand-zoom' },
   { label: '🌊 Ripple Shader', to: '/ripple-shader' },
+  { label: '✌️ Gesture Vocab', to: '/gesture-vocab' },
 ]
 
 export default function NavBar({ current }: NavBarProps) {
@@ -24,6 +25,7 @@ export default function NavBar({ current }: NavBarProps) {
         background: '#1a1a2e',
         alignItems: 'center',
         flexShrink: 0,
+        flexWrap: 'wrap',
       }}
     >
       {LINKS.map(({ label, to }) => (
