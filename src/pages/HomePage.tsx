@@ -75,12 +75,27 @@ export default function HomePage() {
         >
           🌊 Ripple Shader
         </button>
+        <button
+          onClick={() => navigate('/gesture-vocab')}
+          style={{
+            padding: '10px 24px',
+            borderRadius: 8,
+            border: '2px solid #c084fc',
+            cursor: 'pointer',
+            background: '#16213e',
+            color: '#fff',
+            fontSize: 16,
+          }}
+        >
+          ✌️ Gesture Vocab
+        </button>
       </div>
-      <p style={{ fontSize: 13, opacity: 0.6, maxWidth: 600, textAlign: 'center' }}>
+      <p style={{ fontSize: 13, opacity: 0.6, maxWidth: 640, textAlign: 'center' }}>
         Hand Tracking uses your webcam and MediaPipe to turn your right index finger into a
         pointer. Eye Tracking uses Peekr (MIT, ONNX) to map your gaze to the canvas. Two-Hand
         Zoom lets you spread or squeeze both index fingers to zoom and pan the canvas like a
-        physical map.
+        physical map. Gesture Vocab expands the vocabulary: ✌️ peace = eraser, ✊ fist = undo,
+        🖐️ open palm = dark mode, 👋 wave = clear canvas.
       </p>
     </div>
   )

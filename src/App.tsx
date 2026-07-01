@@ -4,9 +4,10 @@ import HandTrackingPage from './pages/HandTrackingPage'
 import EyeTrackingPage from './pages/EyeTrackingPage'
 import TwoHandZoomPage from './pages/TwoHandZoomPage'
 import RippleShaderPage from './pages/RippleShaderPage'
+import GestureVocabPage from './pages/GestureVocabPage'
 import NavBar from './components/NavBar'
 
-type Route = '/' | '/hand-tracking' | '/eye-tracking' | '/two-hand-zoom' | '/ripple-shader'
+type Route = '/' | '/hand-tracking' | '/eye-tracking' | '/two-hand-zoom' | '/ripple-shader' | '/gesture-vocab'
 
 function getRoute(): Route {
   const path = window.location.pathname
@@ -14,6 +15,7 @@ function getRoute(): Route {
   if (path === '/eye-tracking') return '/eye-tracking'
   if (path === '/two-hand-zoom') return '/two-hand-zoom'
   if (path === '/ripple-shader') return '/ripple-shader'
+  if (path === '/gesture-vocab') return '/gesture-vocab'
   return '/'
 }
 
@@ -40,6 +42,7 @@ export default function App() {
         {route === '/eye-tracking' && <EyeTrackingPage />}
         {route === '/two-hand-zoom' && <TwoHandZoomPage />}
         {route === '/ripple-shader' && <RippleShaderPage />}
+        {route === '/gesture-vocab' && <GestureVocabPage />}
       </div>
     </div>
   )
